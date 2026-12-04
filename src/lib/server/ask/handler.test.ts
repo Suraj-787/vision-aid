@@ -121,7 +121,7 @@ describe("configuration errors (no Gemini call is made)", () => {
     const r = await call(h, valid());
     assert.equal(r.status, 500);
     assert.equal(errorCode(r), "MODEL_NOT_CONFIGURED");
-    assert.match(String((r.json?.error as { message: string }).message), /GEMINI_MODEL/);
+    assert.match(String((r.json?.error as { message: string }).message), /no AI model set up/);
     assert.equal(h.calls.length, 0);
   });
 

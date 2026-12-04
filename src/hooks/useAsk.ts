@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState, type RefObject } from "react";
 import { useAnnouncer } from "@/hooks/useAnnouncer";
+import { aiService } from "@/lib/ai-provider";
 import { useSpeechInput } from "@/hooks/useSpeechInput";
 import { useSpeechOutput } from "@/hooks/useSpeechOutput";
 import {
@@ -315,7 +316,7 @@ export function useAsk({ videoRef, cameraActive, onBeforeListen, prefs }: UseAsk
       requestAbortRef.current = controller;
       clearAnswer();
       dispatch({ type: kind === "ask" ? "ASK" : "RETRY" });
-      announce("Sending your photo and question to Google's Gemini service. Please wait.");
+      announce(`Sending your photo and question to ${aiService.service}. Please wait.`);
       guide(guidanceText("processing", lang));
       devLog("ask", `request started (${kind})`);
 

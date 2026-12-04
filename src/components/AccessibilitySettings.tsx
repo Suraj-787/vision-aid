@@ -3,6 +3,7 @@
 import { Icon } from "@/components/Icon";
 import type { useAsk } from "@/hooks/useAsk";
 import type { A11yPrefs, InteractionMode } from "@/lib/a11y/preferences";
+import { aiService } from "@/lib/ai-provider";
 import { isSupportedLang, SUPPORTED_LANGS } from "@/lib/speech/types";
 
 type AskController = ReturnType<typeof useAsk>;
@@ -134,7 +135,7 @@ export function AccessibilitySettings({ ask, prefs, update }: AccessibilitySetti
                   update({ voiceAsk: event.target.checked });
                   ask.notify(
                     event.target.checked
-                      ? "Ask by voice is on. Saying ask will send your photo and question to Google Gemini straight away."
+                      ? `Ask by voice is on. Saying ask will send your photo and question to ${aiService.short} straight away.`
                       : "Ask by voice is off. Saying ask will only move to the Ask button.",
                   );
                 }}
@@ -145,8 +146,8 @@ export function AccessibilitySettings({ ask, prefs, update }: AccessibilitySetti
                 <span className="block font-bold">Ask by voice (sends straight away)</span>
                 <span id="voice-ask-help" className="block text-caption text-muted">
                   {prefs.voiceCommands
-                    ? "When on, saying \u201cask\u201d sends your photo and question to Google\u2019s Gemini service at once, with no second step. When off, it only moves to the Ask button and you send it yourself."
-                    : "Turn on Voice commands first. When on, saying \u201cask\u201d sends your photo and question to Google\u2019s Gemini service at once, with no second step. When off, it only moves to the Ask button."}
+                    ? `When on, saying \u201cask\u201d sends your photo and question to ${aiService.service} at once, with no second step. When off, it only moves to the Ask button and you send it yourself.`
+                    : `Turn on Voice commands first. When on, saying \u201cask\u201d sends your photo and question to ${aiService.service} at once, with no second step. When off, it only moves to the Ask button.`}
                 </span>
               </span>
             </label>

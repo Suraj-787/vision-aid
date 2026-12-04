@@ -23,6 +23,7 @@
  *    (see effectiveVoiceAsk).
  */
 import type { StoredPhase } from "@/lib/ask/ask-flow";
+import { aiService } from "@/lib/ai-provider";
 
 export type VoiceCommand = "capture-photo" | "retake-photo" | "start-speaking" | "repeat-answer" | "ask" | "done";
 
@@ -175,7 +176,7 @@ export function commandUnavailable(command: VoiceCommand, ctx: CommandContext): 
 
 /** Heard "ask" while "Ask by voice" is OFF (the default): it does not send; the person must use the Ask button. */
 export const ASK_NEEDS_CONFIRMATION =
-  "Ask sends your photo and question to Google Gemini. Focus is on the Ask button: activate it to send.";
+  `Ask sends your photo and question to ${aiService.short}. Focus is on the Ask button: activate it to send.`;
 
 /** Heard "ask" while "Ask by voice" is ON: said as the photo and question are sent. */
-export const ASK_BY_VOICE_SENDING = "Sending your photo and question to Google Gemini.";
+export const ASK_BY_VOICE_SENDING = `Sending your photo and question to ${aiService.short}.`;

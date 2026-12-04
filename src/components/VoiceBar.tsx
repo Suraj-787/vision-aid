@@ -4,6 +4,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { Icon } from "@/components/Icon";
 import type { useAsk } from "@/hooks/useAsk";
 import type { A11yPrefs } from "@/lib/a11y/preferences";
+import { aiService } from "@/lib/ai-provider";
 
 type AskController = ReturnType<typeof useAsk>;
 
@@ -69,7 +70,7 @@ export function VoiceBar({ ask, prefs }: { ask: AskController; prefs: A11yPrefs 
       {showCommands && (
         <p className="text-caption text-muted">
           Say one of: capture photo, retake photo, start speaking, repeat answer, ask, done. &ldquo;Done&rdquo; ends this question and clears the photo and answer so you can start again. English only. {prefs.voiceAsk
-            ? " “Ask” sends your photo and question to Google Gemini straight away."
+            ? ` “Ask” sends your photo and question to ${aiService.short} straight away.`
             : " “Ask” only moves to the Ask button; you send by activating it."}
         </p>
       )}

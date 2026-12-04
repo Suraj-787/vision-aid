@@ -77,6 +77,7 @@ What to expect, honestly:
 | 5 Gemini image understanding | ✅ | `POST /api/ask` -> one Gemini request -> validated answer shown as text |
 | 6 Structured processing and deterministic tools | ✅ built, awaiting review | Intent, confidence, expiry check, banknote gating, safety guards |
 | 7 Voice interaction and languages | ✅ built, awaiting review | Listen/Pause/Stop, en / hi / kn selector, `response_language`, multilingual print rules; physical-device tests still to do; Sarvam not integrated |
+| 11 Production deployment readiness | ✅ prepared, **not deployed** | Vercel compatibility audit, `engines` pin, `maxDuration`, deployment guide and smoke-test checklist (`docs/deployment.md`). No deployment performed |
 | 10 Voice interaction consolidation | ✅ built, awaiting review | One step × command table with a reason for every refusal, Done cancels in-flight requests, question intent removed from server logs, integrated end-to-end suites. Record: `docs/milestone-10-validation.md`. **Real-device testing NOT DONE** |
 | 9 Blind accessibility and audio-first experience | ✅ built, awaiting review | Screen-reader-first announcements and focus, optional Voice-guided mode, optional voice commands, accessibility settings. **Not yet tested with TalkBack, VoiceOver or blind users** |
 | 8 Final validation and production readiness | ✅ built, awaiting review | Audit + fixes: sharper photos, Cancel frees the server slot, security headers, browser/a11y test scripts. **Physical-device testing still to do** |
@@ -119,6 +120,12 @@ npm run dev
 Studio that it is available to your project (see `docs/ask-api.md`). Without it,
 tapping Ask shows a clear configuration error. `.env` works as well as `.env.local`.
 
+**Groq instead of Gemini (free tier).** If your Gemini project has no free-tier access, set
+`AI_PROVIDER=groq`, `GROQ_API_KEY` (from https://console.groq.com/keys) and `GROQ_MODEL`
+(a Groq vision model, for example `qwen/qwen3.8-27b`), then restart. The flow, validation and
+safety post-processing are identical; the privacy notice then names Groq. Expect roughly one
+question per minute on Groq's free tier (per-minute token limits). See `docs/ask-api.md`.
+
 Open `http://localhost:3000`. Camera and microphone require a secure context:
 localhost for development, HTTPS for phone testing (e.g. an ngrok tunnel;
 `next.config.ts` allows ngrok hostnames for dev assets).
@@ -133,12 +140,25 @@ All are server-only; see `.env.example`. Never use `NEXT_PUBLIC_*` for keys.
 
 | Variable | Used by | Notes |
 |---|---|---|
-| `GEMINI_API_KEY` | `/api/ask`, `/api/live-token` | Required |
-| `GEMINI_MODEL` | `/api/ask` | **Required, no default.** A model ID you choose after confirming in Google AI Studio that it is available to your project (tier and quota) and supports images + JSON output. See `docs/ask-api.md` |
+| `AI_PROVIDER` | `/api/ask`, privacy wording | Optional. `groq` selects Groq; anything else (or unset) keeps Gemini. Not a secret: `next.config.ts` copies it into the page at build time so the notice names the right service, so rebuild after changing it |
+| `GROQ_API_KEY` | `/api/ask` | Required only when `AI_PROVIDER=groq` |
+| `GROQ_MODEL` | `/api/ask` | Required only when `AI_PROVIDER=groq`, no default. A Groq vision model ID, e.g. `qwen/qwen3.8-27b` |
+| `GEMINI_API_KEY` | `/api/ask`, `/api/live-token` | Required for Gemini (the default) and Live Mode |
+| `GEMINI_MODEL` | `/api/ask` | **Required for Gemini, no default.** A model ID you choose after confirming in Google AI Studio that it is available to your project (tier and quota) and supports images + JSON output. See `docs/ask-api.md` |
 | `ENABLE_LIVE_MODE` | `/api/live-token` | Default `false`; must be exactly `true` for the endpoint to mint tokens |
 | `GEMINI_LIVE_MODEL` | `/api/live-token` | Optional Live Mode only; allowlisted |
 | `ALLOWED_ORIGINS` | API routes | Optional extra allowed origins |
-| `SARVAM_API_KEY` | `/api/stt` (M7, optional) | Only if Sarvam is approved |
+| `SARVAM_API_KEY` | none | **Not read anywhere** (Sarvam is not integrated); do not set it |
+
+On Vercel there is no `.env` file: set the same names in Project Settings → Environment Variables and redeploy after any change (`docs/deployment.md`).
+
+## Deploying to Vercel
+
+Prepared in Milestone 11, **not yet deployed**. Everything needed (required variables, project settings, deployment steps, custom domain, abuse and cost
+controls, a production smoke-test checklist, what is and is not verified) is in **`docs/deployment.md`**. Summary: import the GitHub repository into Vercel
+with the default Next.js settings, set `GEMINI_API_KEY` and `GEMINI_MODEL` (or `AI_PROVIDER=groq`, `GROQ_API_KEY` and `GROQ_MODEL`) for Production (leave `ENABLE_LIVE_MODE` unset), deploy, and run the smoke tests.
+No `vercel.json` is required. The Node version is pinned to 22.x (`package.json` `engines`) and `/api/ask` declares `maxDuration = 60`.
+The in-memory rate limiter is per serverless instance, so add a Vercel WAF rate-limit rule and Google-side quota limits before sharing the URL.
 
 ## Privacy
 

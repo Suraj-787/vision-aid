@@ -61,8 +61,11 @@ never put a value in the repository.
 
 | Name | Required | Value | Notes |
 |---|---|---|---|
-| `GEMINI_API_KEY` | **Yes** (Production) | Your Gemini API key | Server-only. Paste it with no quotes, no spaces and no `GEMINI_API_KEY=` prefix (a trailing newline is tolerated, quotes are rejected with a configuration error) |
-| `GEMINI_MODEL` | **Yes** (Production) | The bare model ID your project can use, for example the one shown in Google AI Studio | **There is no default**: if it is missing the app answers every question with a configuration error. Confirm the model, tier and limits in AI Studio first |
+| `AI_PROVIDER` | No | `groq` to answer with Groq; unset keeps Gemini | Not a secret. Also used at **build** time for the privacy wording, so redeploy after changing it |
+| `GROQ_API_KEY` | Only with `AI_PROVIDER=groq` | Your Groq API key (console.groq.com) | Server-only; same pasting rules as the Gemini key |
+| `GROQ_MODEL` | Only with `AI_PROVIDER=groq` | A Groq vision model ID, e.g. `qwen/qwen3.8-27b` | No default. Check the model and its limits in the Groq console |
+| `GEMINI_API_KEY` | **Yes** (Production, Gemini) | Your Gemini API key | Server-only. Paste it with no quotes, no spaces and no `GEMINI_API_KEY=` prefix (a trailing newline is tolerated, quotes are rejected with a configuration error) |
+| `GEMINI_MODEL` | **Yes** (Production, Gemini) | The bare model ID your project can use, for example the one shown in Google AI Studio | **There is no default**: if it is missing the app answers every question with a configuration error. Confirm the model, tier and limits in AI Studio first |
 | `ENABLE_LIVE_MODE` | No | Leave **unset**, or set `false` | Live Mode must stay off. Any value other than the word `true` (case ignored) keeps it disabled |
 | `ALLOWED_ORIGINS` | No | Usually leave unset | Only for calling the API from a different origin than the page |
 | `GEMINI_LIVE_MODEL` | No | Leave unset | Live Mode only |

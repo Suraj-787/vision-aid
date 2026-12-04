@@ -157,6 +157,29 @@ integration, verify: request format and accepted audio types, clip length
 limits, pricing/free credits, data retention, and authentication
 (server-side `SARVAM_API_KEY` only).
 
+## Groq alternative provider (`AI_PROVIDER=groq`, added 2026-12-04)
+
+Why: on 2026-12-04 the project's Gemini key was refused for every listed model with
+403 PERMISSION_DENIED ("The Gemini API free tier is not available for this project"),
+a project-level block that only billing removes.
+
+Facts checked in Groq's documentation on 2026-12-04 (console.groq.com/docs: vision,
+structured outputs, reasoning, rate limits, errors):
+- Vision models accept `image_url` parts, including base64 `data:` URLs; up to 20 MB
+  per request and 3 images per request. Example vision model: `qwen/qwen3.8-27b`.
+- JSON mode (`response_format: {"type":"json_object"}`) works with images; strict
+  schema mode is not relied on, so the server validates as for Gemini.
+- Reasoning models in JSON mode need `reasoning_format` `parsed` or `hidden`
+  (`raw` returns 400); qwen accepts `reasoning_effort` none/default/low/medium/high.
+- 429 carries `retry-after`; 498 means flex-tier capacity exceeded.
+- The rate-limit table lists, for the qwen vision model on the Developer plan, 30 RPM,
+  1K RPD, 8K TPM and 200K TPD. Free-tier figures are shown per account in the console
+  (https://console.groq.com/settings/limits); **do not assume them**. With a
+  several-thousand-token photo request, plan on about one question per minute.
+
+Not yet verified: a real Groq answer with this project's key (no key was set when
+this was written).
+
 ## Official documentation starting points
 
 - Models: https://ai.google.dev/gemini-api/docs/models

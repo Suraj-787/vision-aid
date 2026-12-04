@@ -67,12 +67,12 @@ interface ErrorInfo {
 export const ASK_SERVER_ERRORS: Record<AskServerErrorCode, ErrorInfo> = {
   API_KEY_NOT_CONFIGURED: {
     status: 500,
-    message: "The server has no Gemini API key set up, so questions cannot be answered yet. The site owner needs to configure it.",
+    message: "The server has no AI service API key set up, so questions cannot be answered yet. The site owner needs to configure it.",
     retryable: false,
   },
   MODEL_NOT_CONFIGURED: {
     status: 500,
-    message: "The server has no Gemini model set up (GEMINI_MODEL), so questions cannot be answered yet. The site owner needs to configure it.",
+    message: "The server has no AI model set up, so questions cannot be answered yet. The site owner needs to configure it.",
     retryable: false,
   },
   SERVER_NOT_CONFIGURED: {

@@ -16,7 +16,8 @@ export function classifyUpstreamError(err: unknown): AskServerErrorCode {
     if (status === 400 && looksLikeAuthMessage(err)) return "UPSTREAM_AUTH";
     if (status === 408 || status === 504) return "UPSTREAM_TIMEOUT";
     if (status === 429) return "UPSTREAM_QUOTA";
-    if (status === 500 || status === 502 || status === 503) return "UPSTREAM_UNAVAILABLE";
+    // 498: Groq "capacity exceeded" (flex tier).
+    if (status === 500 || status === 502 || status === 503 || status === 498) return "UPSTREAM_UNAVAILABLE";
     return "UPSTREAM_ERROR"; // other 4xx, e.g. a rejected image or an unknown model
   }
 

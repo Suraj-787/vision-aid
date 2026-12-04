@@ -47,6 +47,40 @@ browser validates), `model-output.ts` (the model's raw JSON), `dates.ts`,
 are not used here. If `GEMINI_API_KEY` or `GEMINI_MODEL` is missing, `/api/ask`
 answers with a clear configuration error instead of calling Gemini.
 
+### Alternative provider: Groq (`AI_PROVIDER=groq`)
+
+Added 2026-12-04 because the project's Gemini key was refused with 403
+PERMISSION_DENIED ("free tier is not available for this project"). Gemini stays
+the default and its code is unchanged.
+
+```bash
+AI_PROVIDER=groq
+GROQ_API_KEY=...          # from https://console.groq.com/keys; server-only
+GROQ_MODEL=qwen/qwen3.8-27b   # a Groq vision model; NO default
+```
+
+- `src/lib/server/ask/groq.ts` calls Groq's OpenAI-compatible
+  `POST https://api.groq.com/openai/v1/chat/completions` with plain `fetch` (no new
+  dependency), `Authorization: Bearer <key>`, the photo as a
+  `data:image/jpeg;base64,...` `image_url` part and the delimited question as text.
+- Same contract as Gemini: one request per question, **no retries**, 30 s timeout,
+  aborted when the browser disconnects, the same system instruction (plus the exact
+  JSON shape), and the same server validation and deterministic post-processing.
+- `response_format: {"type":"json_object"}` (JSON mode; Groq does not enforce the
+  schema with images, so an invalid reply becomes `INVALID_MODEL_RESPONSE`).
+  `reasoning_format: "hidden"` (JSON mode rejects `"raw"`) and
+  `reasoning_effort: "none"`; any `<think>` block or code fence is stripped.
+- Errors keep only the HTTP status and Groq's error *type*, never its message text:
+  401/403 -> `UPSTREAM_AUTH`, 429 -> `UPSTREAM_QUOTA`, 498 (flex capacity) and 5xx ->
+  `UPSTREAM_UNAVAILABLE`, other 4xx -> `UPSTREAM_ERROR`.
+- `AI_PROVIDER` is not a secret; `next.config.ts` copies it into the page at build
+  time (`NEXT_PUBLIC_AI_PROVIDER`) so the privacy notice and consent wording name
+  Groq. Rebuild or redeploy after changing it.
+- Limits: Groq documents per-model RPM/RPD/TPM/TPD in the console
+  (https://console.groq.com/settings/limits). A photo plus instruction uses a few
+  thousand tokens, so on the free tier expect roughly one question per minute.
+  Groq's terms, not Google's, then apply to the photo and question.
+
 ## Request
 
 `POST /api/ask`, `Content-Type: application/json`, same-origin (an `Origin`
@@ -126,8 +160,8 @@ raw SDK errors or stack traces.
 
 | Status | `code` | When | Retryable |
 |---|---|---|---|
-| 500 | `API_KEY_NOT_CONFIGURED` | `GEMINI_API_KEY` missing | no |
-| 500 | `MODEL_NOT_CONFIGURED` | `GEMINI_MODEL` missing | no |
+| 500 | `API_KEY_NOT_CONFIGURED` | `GEMINI_API_KEY` (or `GROQ_API_KEY` with Groq) missing | no |
+| 500 | `MODEL_NOT_CONFIGURED` | `GEMINI_MODEL` (or `GROQ_MODEL` with Groq) missing | no |
 | 500 | `SERVER_NOT_CONFIGURED` | key or model value malformed | no |
 | 403 | `FORBIDDEN_ORIGIN` | missing or non-matching `Origin` | no |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | not `application/json` | no |

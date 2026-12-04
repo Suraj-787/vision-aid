@@ -22,6 +22,8 @@ interface LimiterLike {
 export interface AskDeps {
   readConfig: () => AskConfig;
   gemini: GeminiClient;
+  /** Used instead of `gemini` when AI_PROVIDER=groq. */
+  groq?: GeminiClient;
   perClient: LimiterLike;
   overall: LimiterLike;
   /** Client keys with a request currently being answered (one at a time per client). */
@@ -108,10 +110,16 @@ async function handleAskUnsafe(request: Request, deps: AskDeps): Promise<Respons
     return failure("RATE_LIMITED", deps, { "Retry-After": String(limit.retryAfterSeconds) });
   }
 
+  const aiClient = config.provider === "groq" ? deps.groq : deps.gemini;
+  if (!aiClient) {
+    deps.log(`[ask] no client for the configured AI provider (${config.provider})`);
+    return failure("INTERNAL_ERROR", deps);
+  }
+
   deps.inFlight.add(key);
   const started = deps.now();
   try {
-    const output = await deps.gemini.generate({
+    const output = await aiClient.generate({
       apiKey: config.apiKey,
       model: config.model,
       imageBase64,

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { ActionButton } from "@/components/ActionButton";
 import { Icon } from "@/components/Icon";
 import type { AskFailure } from "@/lib/ask/client";
+import { aiService } from "@/lib/ai-provider";
 
 /** Shown while the single request to /api/ask is in flight. No fake progress: just what is happening. */
 export function SendingView({ question }: { question: string }) {
@@ -21,7 +22,7 @@ export function SendingView({ question }: { question: string }) {
           aria-hidden="true"
           className="inline-block h-6 w-6 animate-spin rounded-full border-4 border-border border-t-primary"
         />
-        Asking Gemini…
+        {aiService.asking}
       </h3>
       <blockquote className="whitespace-pre-wrap rounded-xl bg-surface-2 p-3 text-lg">
         {question}

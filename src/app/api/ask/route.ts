@@ -1,5 +1,6 @@
 import { readAskConfig } from "@/lib/server/ask/config";
 import { createGeminiClient } from "@/lib/server/ask/gemini";
+import { createGroqClient } from "@/lib/server/ask/groq";
 import { handleAsk, type AskDeps } from "@/lib/server/ask/handler";
 import { SlidingWindowLimiter } from "@/lib/server/rate-limit";
 
@@ -25,6 +26,7 @@ export const maxDuration = 60;
 const deps: AskDeps = {
   readConfig: () => readAskConfig(),
   gemini: createGeminiClient(),
+  groq: createGroqClient(),
   perClient: new SlidingWindowLimiter(20, 10 * 60 * 1000),
   overall: new SlidingWindowLimiter(120, 60 * 60 * 1000),
   inFlight: new Set<string>(),

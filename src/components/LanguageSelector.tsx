@@ -2,6 +2,7 @@
 
 import { Icon } from "@/components/Icon";
 import type { useAsk } from "@/hooks/useAsk";
+import { aiService } from "@/lib/ai-provider";
 import { isSupportedLang, langInfo, SUPPORTED_LANGS } from "@/lib/speech/types";
 
 type AskController = ReturnType<typeof useAsk>;
@@ -51,8 +52,8 @@ export function LanguageSelector({ ask }: { ask: AskController }) {
       </div>
 
       <p id="language-help" className={notEnglish ? "text-caption text-muted" : "sr-only"}>
-        This sets the language your microphone listens for, the language VisionAid asks Google&apos;s
-        Gemini to answer in, and the voice that reads the answer. A question written in Hindi or
+        This sets the language your microphone listens for, the language VisionAid asks {aiService.service}
+        to answer in, and the voice that reads the answer. A question written in Hindi or
         Kannada letters is answered in that language whatever is selected here. Typing always works.
         {notEnglish && " Buttons, notices and the expiry and banknote checks stay in English."}
       </p>

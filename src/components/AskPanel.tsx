@@ -10,6 +10,7 @@ import { LanguageSelector } from "@/components/LanguageSelector";
 import { QuestionInput } from "@/components/QuestionInput";
 import type { useAsk } from "@/hooks/useAsk";
 import type { CameraStatus } from "@/hooks/useCamera";
+import { aiService } from "@/lib/ai-provider";
 import { blockedActionAnnouncement } from "@/lib/a11y/messages";
 
 type AskController = ReturnType<typeof useAsk>;
@@ -166,7 +167,7 @@ export function AskPanel({ ask, cameraStatus, onStartCamera, onStopCamera, previ
                     <p id="ask-disclosure" className="flex items-start gap-2 text-caption">
                       <Icon name="lock" size={0.9} className="mt-0.5 text-primary" />
                       <span>
-                        Ask sends this photo and your question to Google&apos;s Gemini service,
+                        Ask sends this photo and your question to {aiService.service},
                         through VisionAid&apos;s server. Nothing is sent before then, and VisionAid
                         does not store them.
                       </span>
